@@ -105,9 +105,9 @@ void ClusteredRenderer::updateClusters(const Camera* cam) {
 
     buildClustersShader.use();
 
-    buildClustersShader.setUniform("u_ZFar", cam->zFar);
-    buildClustersShader.setUniform("u_CurrentDispatch", 1);
-    buildClustersShader.setUniform("u_ZNear", cam->zNear);
+    buildClustersShader.setUniform1f("u_ZFar", cam->zFar);
+    buildClustersShader.setUniform1i("u_CurrentDispatch", 1);
+    buildClustersShader.setUniform1f("u_ZNear", cam->zNear);
 
     glm::mat4 proj = glm::perspective(
         cam->getZoom(), 
@@ -116,10 +116,10 @@ void ClusteredRenderer::updateClusters(const Camera* cam) {
     );
     glm::mat4 invProj = glm::inverse(proj);
 
-    buildClustersShader.setUniform("u_InvProjection", invProj);
-    buildClustersShader.setUniform("u_GridSize",
+    buildClustersShader.setUniform4fv("u_InvProjection", invProj);
+    buildClustersShader.setUniform3ui("u_GridSize",
         glm::uvec3(GRID_SIZE_X, GRID_SIZE_Y, GRID_SIZE_Z));
-    buildClustersShader.setUniform("u_Resolution",
+    buildClustersShader.setUniform2i("u_Resolution",
         glm::ivec2(window.getWidth(), window.getHeight()));
     
     glDispatchCompute(GRID_SIZE_X, GRID_SIZE_Y, GRID_SIZE_Z);
@@ -129,12 +129,12 @@ void ClusteredRenderer::updateClusters(const Camera* cam) {
 
     lightCullingShader.use();
 
-    lightCullingShader.setUniform("u_View", cam->getViewMat());
-    lightCullingShader.setUniform("u_GridSize",
+    lightCullingShader.setUniform4fv("u_View", cam->getViewMat());
+    lightCullingShader.setUniform3ui("u_GridSize",
         glm::uvec3(GRID_SIZE_X, GRID_SIZE_Y, GRID_SIZE_Z));
-    lightCullingShader.setUniform("u_CurrentDispatch", 2);
-    lightCullingShader.setUniform("u_NumLights",
-        (uint32_t) this->gpuLightCache.size());
+    lightCullingShader.setUniform1i("u_CurrentDispatch", 2);
+    lightCullingShader.setUniform1i("u_NumLights",
+        static_cast<int32_t>(this->gpuLightCache.size()));
     // lightCullingShader->setUniform1ui("numLights", 2);
 
     uint numWorkgroups = (NUM_CLUSTERS + LOCAL_SIZE - 1) / LOCAL_SIZE;

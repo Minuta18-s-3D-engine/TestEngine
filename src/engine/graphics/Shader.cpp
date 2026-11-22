@@ -129,73 +129,73 @@ GLint Shader::getUniformLocation(const std::string& name) {
     return found->second;
 }
 
-void Shader::setUniform(const std::string& name, int32_t value) {
+void Shader::setUniform1i(const std::string& name, int32_t value) {
     glUniform1i(getUniformLocation(name), value);
 }
 
-void Shader::setUniform(const std::string& name, uint32_t value) {
+void Shader::setUniform1ui(const std::string& name, uint32_t value) {
     glUniform1ui(getUniformLocation(name), value);
 }
 
-void Shader::setUniform(const std::string& name, float value) {
+void Shader::setUniform1f(const std::string& name, float value) {
     glUniform1f(getUniformLocation(name), value);
 }
 
-void Shader::setUniform(const std::string& name, bool value) {
+void Shader::setUniform1b(const std::string& name, bool value) {
     glUniform1i(getUniformLocation(name), value);
 }
 
-void Shader::setUniform(const std::string& name, const glm::vec2& value) {
+void Shader::setUniform2f(const std::string& name, const glm::vec2& value) {
     glUniform2f(getUniformLocation(name), value.x, value.y);
 }
 
-void Shader::setUniform(const std::string& name, const glm::ivec2& value) {
+void Shader::setUniform2i(const std::string& name, const glm::ivec2& value) {
     glUniform2i(getUniformLocation(name), value.x, value.y);
 }
 
-void Shader::setUniform(const std::string& name, const glm::uvec2& value) {
+void Shader::setUniform2ui(const std::string& name, const glm::uvec2& value) {
     glUniform2ui(getUniformLocation(name), value.x, value.y);
 }
 
-void Shader::setUniform(const std::string& name, const glm::vec3& value) {
+void Shader::setUniform3f(const std::string& name, const glm::vec3& value) {
     glUniform3f(getUniformLocation(name), value.x, value.y, value.z);
 }
 
-void Shader::setUniform(const std::string& name, const glm::ivec3& value) {
+void Shader::setUniform3i(const std::string& name, const glm::ivec3& value) {
     glUniform3i(getUniformLocation(name), value.x, value.y, value.z);
 }
 
-void Shader::setUniform(const std::string& name, const glm::uvec3& value) {
+void Shader::setUniform3ui(const std::string& name, const glm::uvec3& value) {
     glUniform3ui(getUniformLocation(name), value.x, value.y, value.z);
 }
 
-void Shader::setUniform(const std::string& name, const glm::vec4& value) {
+void Shader::setUniform4f(const std::string& name, const glm::vec4& value) {
     glUniform4f(getUniformLocation(name), value.x, value.y, value.z, value.w);
 }
 
-void Shader::setUniform(const std::string& name, const glm::ivec4& value) {
+void Shader::setUniform4i(const std::string& name, const glm::ivec4& value) {
     glUniform4i(getUniformLocation(name), value.x, value.y, value.z, value.w);
 }
 
-void Shader::setUniform(const std::string& name, const glm::uvec4& value) {
+void Shader::setUniform4ui(const std::string& name, const glm::uvec4& value) {
     glUniform4ui(getUniformLocation(name), value.x, value.y, value.z, value.w);
 }
 
-void Shader::setUniform(const std::string& name, const glm::mat2& value) {
+void Shader::setUniform2fv(const std::string& name, const glm::mat2& value) {
     glUniformMatrix2fv(
         getUniformLocation(name), 1, GL_FALSE, 
         glm::value_ptr(value)
     );
 }
 
-void Shader::setUniform(const std::string& name, const glm::mat3& value) {
+void Shader::setUniform3fv(const std::string& name, const glm::mat3& value) {
     glUniformMatrix3fv(
         getUniformLocation(name), 1, GL_FALSE, 
         glm::value_ptr(value)
     );
 }
 
-void Shader::setUniform(const std::string& name, const glm::mat4& value) {
+void Shader::setUniform4fv(const std::string& name, const glm::mat4& value) {
     glUniformMatrix4fv(
         getUniformLocation(name), 1, GL_FALSE, 
         glm::value_ptr(value)

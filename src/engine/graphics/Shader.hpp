@@ -39,22 +39,22 @@ public:
 
     void use() const;
 
-    void setUniform(const std::string& name, int32_t value);
-    void setUniform(const std::string& name, uint32_t value);
-    void setUniform(const std::string& name, float value);
-    void setUniform(const std::string& name, bool value);
-    void setUniform(const std::string& name, const glm::vec2& value);
-    void setUniform(const std::string& name, const glm::ivec2& value);
-    void setUniform(const std::string& name, const glm::uvec2& value);
-    void setUniform(const std::string& name, const glm::vec3& value);
-    void setUniform(const std::string& name, const glm::ivec3& value);
-    void setUniform(const std::string& name, const glm::uvec3& value);
-    void setUniform(const std::string& name, const glm::vec4& value);
-    void setUniform(const std::string& name, const glm::ivec4& value);
-    void setUniform(const std::string& name, const glm::uvec4& value);
-    void setUniform(const std::string& name, const glm::mat2& value);
-    void setUniform(const std::string& name, const glm::mat3& value);
-    void setUniform(const std::string& name, const glm::mat4& value);
+    void setUniform1i(const std::string& name, int32_t value);
+    void setUniform1ui(const std::string& name, uint32_t value);
+    void setUniform1f(const std::string& name, float value);
+    void setUniform1b(const std::string& name, bool value);
+    void setUniform2f(const std::string& name, const glm::vec2& value);
+    void setUniform2i(const std::string& name, const glm::ivec2& value);
+    void setUniform2ui(const std::string& name, const glm::uvec2& value);
+    void setUniform3f(const std::string& name, const glm::vec3& value);
+    void setUniform3i(const std::string& name, const glm::ivec3& value);
+    void setUniform3ui(const std::string& name, const glm::uvec3& value);
+    void setUniform4f(const std::string& name, const glm::vec4& value);
+    void setUniform4i(const std::string& name, const glm::ivec4& value);
+    void setUniform4ui(const std::string& name, const glm::uvec4& value);
+    void setUniform2fv(const std::string& name, const glm::mat2& value);
+    void setUniform3fv(const std::string& name, const glm::mat3& value);
+    void setUniform4fv(const std::string& name, const glm::mat4& value);
 
     [[nodiscard]] uint32_t getGlId() const { return glId; }
     const ShaderLayout& getLayout() const { return *layout; }

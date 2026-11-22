@@ -112,27 +112,27 @@ void RenderingSystem::render(float deltaTime) {
         globalMaterialBuffer.bind();
         renderer->bindClusterData();
 
-        geomShader.setUniform("u_Time", time);
-        geomShader.setUniform("u_DeltaTime", deltaTime);
-        geomShader.setUniform("u_Frame", currentFrame);
+        geomShader.setUniform1f("u_Time", time);
+        geomShader.setUniform1f("u_DeltaTime", deltaTime);
+        geomShader.setUniform1i("u_Frame", currentFrame);
 
-        geomShader.setUniform("u_Resolution", resolution);
-        geomShader.setUniform("u_TexelSize",
+        geomShader.setUniform2i("u_Resolution", resolution);
+        geomShader.setUniform2f("u_TexelSize",
             glm::vec2(1.0f / resolution.x, 1.0f / resolution.y));
         
-        geomShader.setUniform("u_CameraPosition", camera->pos);
-        geomShader.setUniform("u_CameraDirection", camera->front);
+        geomShader.setUniform3f("u_CameraPosition", camera->pos);
+        geomShader.setUniform3f("u_CameraDirection", camera->front);
 
-        geomShader.setUniform("u_View", viewMat);
-        geomShader.setUniform("u_Projection", proj);
-        geomShader.setUniform("u_InvView", glm::inverse(viewMat));
-        geomShader.setUniform("u_InvProjection", glm::inverse(proj));
+        geomShader.setUniform4fv("u_View", viewMat);
+        geomShader.setUniform4fv("u_Projection", proj);
+        geomShader.setUniform4fv("u_InvView", glm::inverse(viewMat));
+        geomShader.setUniform4fv("u_InvProjection", glm::inverse(proj));
 
-        geomShader.setUniform("u_ZNear", camera->zNear);
-        geomShader.setUniform("u_ZFar", camera->zFar);
+        geomShader.setUniform1f("u_ZNear", camera->zNear);
+        geomShader.setUniform1f("u_ZFar", camera->zFar);
 
-        geomShader.setUniform("u_Model", model);
-        geomShader.setUniform("u_InvModel", glm::inverse(model));
+        geomShader.setUniform4fv("u_Model", model);
+        geomShader.setUniform4fv("u_InvModel", glm::inverse(model));
         
         objModel.draw();
     }
@@ -144,30 +144,30 @@ void RenderingSystem::render(float deltaTime) {
     lightingShader.use();
 
     gBuffer->bindBuffers();
-    lightingShader.setUniform("u_gPosition", 0);
-    lightingShader.setUniform("u_gNormal", 1);
-    lightingShader.setUniform("u_gAlbedoSpec", 2);
+    lightingShader.setUniform1i("u_gPosition", 0);
+    lightingShader.setUniform1i("u_gNormal", 1);
+    lightingShader.setUniform1i("u_gAlbedoSpec", 2);
 
-    lightingShader.setUniform("u_Time", time);
-    lightingShader.setUniform("u_DeltaTime", deltaTime);
-    lightingShader.setUniform("u_Frame", currentFrame);
+    lightingShader.setUniform1f("u_Time", time);
+    lightingShader.setUniform1f("u_DeltaTime", deltaTime);
+    lightingShader.setUniform1i("u_Frame", currentFrame);
 
-    lightingShader.setUniform("u_Resolution", resolution);
-    lightingShader.setUniform("u_TexelSize", 
+    lightingShader.setUniform2i("u_Resolution", resolution);
+    lightingShader.setUniform2f("u_TexelSize",
         glm::vec2(1.0f / resolution.x, 1.0f / resolution.y));
     
-    lightingShader.setUniform("u_CameraPosition", camera->pos);
-    lightingShader.setUniform("u_CameraDirection", camera->front);
+    lightingShader.setUniform3f("u_CameraPosition", camera->pos);
+    lightingShader.setUniform3f("u_CameraDirection", camera->front);
 
-    lightingShader.setUniform("u_View", viewMat);
-    lightingShader.setUniform("u_Projection", proj);
-    lightingShader.setUniform("u_InvView", glm::inverse(viewMat));
-    lightingShader.setUniform("u_InvProjection", glm::inverse(proj));
+    lightingShader.setUniform4fv("u_View", viewMat);
+    lightingShader.setUniform4fv("u_Projection", proj);
+    lightingShader.setUniform4fv("u_InvView", glm::inverse(viewMat));
+    lightingShader.setUniform4fv("u_InvProjection", glm::inverse(proj));
 
-    lightingShader.setUniform("u_ZNear", camera->zNear);
-    lightingShader.setUniform("u_ZFar", camera->zFar);  
-    lightingShader.setUniform("u_DrawMode", drawMode);
-    lightingShader.setUniform(
+    lightingShader.setUniform1f("u_ZNear", camera->zNear);
+    lightingShader.setUniform1f("u_ZFar", camera->zFar);
+    lightingShader.setUniform1ui("u_DrawMode", drawMode);
+    lightingShader.setUniform3ui(
         "u_GridSize", renderer->getClusterGrid());
 
     globalMaterialBuffer.bind();
