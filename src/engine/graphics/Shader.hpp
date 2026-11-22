@@ -8,26 +8,59 @@
 #include <unordered_map>
 #include <memory>
 
-#include "ShaderMeta.hpp"
+#include "ShaderPropertyTypes.hpp"
+#include "engine/resource/Resource.hpp"
+#include "ShaderLayout.hpp"
 
-class ShaderLayout;
+class Shader final : public Resource {
+public:
+    enum class ShaderType {
+        VERTEX, FRAGMENT, COMPUTE
+    };
 
-class Shader final {
+    struct PropertyEntry {
+        shader_layout::PropertyType type;
+        GENERATE_SERIALIZATION(PropertyEntry, SERIALIZE_FIELD(type))
+    };
+
+    struct SamplerEntry {
+        shader_layout::SamplerType type;
+        GENERATE_SERIALIZATION(SamplerEntry, SERIALIZE_FIELD(type));
+    };
+
+    struct CodeGeneration {
+        std::variant<bool, std::string> generateUnpack = "default";
+
+        GENERATE_SERIALIZATION(CodeGeneration,
+            SERIALIZE_FIELD_DEFAULT(generateUnpack,
+                std::variant<bool, std::string>("default"))
+        )
+    };
+
+    using ShaderSources = std::map<ShaderType, VirtualPath>;
+
+private:
     const uint32_t ERROR_BUFFER_SIZE = 4096;
     const uint32_t NO_SHADER = 0;
 
-    uint32_t glId = NO_SHADER;
-    std::unique_ptr<ShaderLayout> layout;
+    ShaderSources sourcesPaths;
+    CodeGeneration codeGenerationParams;
 
+    uint32_t glId = NO_SHADER;
+    ShaderLayout layout;
     std::unordered_map<std::string, GLint> uniformLocations;
 
-    GLint getUniformLocation(const std::string& name);
-    uint32_t compileStage(GLenum stage, const std::string& source) const;
+    explicit Shader(const VirtualPath& path);
+
+    [[nodiscard]] GLint getUniformLocation(const std::string& name);
+    [[nodiscard]] uint32_t compileStage(
+        GLenum stage, const std::string& source) const;
+
+protected:
+    void onAfterDeserialize() override;
+
 public:
-    explicit Shader(
-        const ShaderMeta::ShaderSources& sources,
-        ShaderLayout&& layout_
-    );
+    Shader(const ShaderSources& sources, ShaderLayout&& layout_);
 
     Shader(const Shader&) = delete;
     Shader& operator=(const Shader&) = delete;
@@ -35,7 +68,19 @@ public:
     Shader(Shader&& other) noexcept;
     Shader& operator=(Shader&& other) noexcept;
 
-    ~Shader();
+    ~Shader() override;
+
+    [[nodiscard]] std::string getTypeName() const override { return "Shader"; };
+
+    [[nodiscard]] const ShaderSources& getShaderSources() const noexcept {
+        return sourcesPaths;
+    }
+    [[nodiscard]] const CodeGeneration&
+    getCodeGenerationParams() const noexcept { return codeGenerationParams; }
+    [[nodiscard]] uint32_t getGlId() const noexcept { return glId; }
+    [[nodiscard]] const ShaderLayout& getShaderLayout() const noexcept {
+        return layout;
+    }
 
     void use() const;
 
@@ -56,9 +101,17 @@ public:
     void setUniform3fv(const std::string& name, const glm::mat3& value);
     void setUniform4fv(const std::string& name, const glm::mat4& value);
 
-    [[nodiscard]] uint32_t getGlId() const { return glId; }
-    const ShaderLayout& getLayout() const { return *layout; }
+    GENERATE_SERIALIZATION(
+        SERIALIZE_FIELD(sourcesPaths),
+        SERIALIZE_FIELD_DEFAULT(codeGeneration, CodeGeneration())
+    )
 };
+
+GENERATE_ENUM_SERIALIZATION(Shader::ShaderType,
+    ENUM_OPTION(Shader::ShaderType::VERTEX, "vertex"),
+    ENUM_OPTION(Shader::ShaderType::FRAGMENT, "fragment"),
+    ENUM_OPTION(Shader::ShaderType::COMPUTE, "compute")
+)
 
 
 #endif // ENGINE_GRAPHICS_SHADER_H_
