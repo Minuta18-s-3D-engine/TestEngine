@@ -12,6 +12,8 @@
 #include "engine/resource/Resource.hpp"
 #include "ShaderLayout.hpp"
 
+class ShaderCodeGenerator;
+
 class Shader final : public Resource {
 public:
     enum class ShaderType {
@@ -37,13 +39,15 @@ public:
         )
     };
 
-    using ShaderSources = std::map<ShaderType, VirtualPath>;
+    using ShaderPaths = std::map<ShaderType, VirtualPath>;
 
 private:
+    static ShaderCodeGenerator generator;
+
     const uint32_t ERROR_BUFFER_SIZE = 4096;
     const uint32_t NO_SHADER = 0;
 
-    ShaderSources sourcesPaths;
+    ShaderPaths sourcesPaths;
     CodeGeneration codeGenerationParams;
 
     uint32_t glId = NO_SHADER;
@@ -56,15 +60,25 @@ private:
     [[nodiscard]] uint32_t compileStage(
         GLenum stage, const std::string& source) const;
 
+    [[nodiscard]] bool shouldGenerateUnpack(ShaderType stageType) const;
+    [[nodiscard]] std::string generateShaderSource(
+        const VirtualPath& path, ShaderType stageType
+    ) const;
+
+    void linkProgram(const ShaderPaths& paths);
+    void deleteProgram();
+
 protected:
     void onAfterDeserialize() override;
 
 public:
-    Shader(const ShaderSources& sources, ShaderLayout&& layout_);
+    Shader(
+        const VirtualPath& path, const ShaderPaths& sources,
+        ShaderLayout&& layout_
+    );
 
     Shader(const Shader&) = delete;
     Shader& operator=(const Shader&) = delete;
-
     Shader(Shader&& other) noexcept;
     Shader& operator=(Shader&& other) noexcept;
 
@@ -72,7 +86,7 @@ public:
 
     [[nodiscard]] std::string getTypeName() const override { return "Shader"; };
 
-    [[nodiscard]] const ShaderSources& getShaderSources() const noexcept {
+    [[nodiscard]] const ShaderPaths& getSourcesPaths() const noexcept {
         return sourcesPaths;
     }
     [[nodiscard]] const CodeGeneration&
@@ -103,7 +117,7 @@ public:
 
     GENERATE_SERIALIZATION(
         SERIALIZE_FIELD(sourcesPaths),
-        SERIALIZE_FIELD_DEFAULT(codeGeneration, CodeGeneration())
+        SERIALIZE_FIELD_DEFAULT(codeGenerationParams, CodeGeneration())
     )
 };
 

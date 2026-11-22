@@ -9,8 +9,26 @@
 #include "engine/utils/exc/ShaderExceptions.hpp"
 #include "engine/utils/exc/GeneralExceptions.hpp"
 #include "engine/graphics/ShaderLayout.hpp"
+#include "engine/project/File.hpp"
+#include "engine/materials/templateGenerators/ShaderCodeGenerator.hpp"
 
-uint32_t Shader::compileStage(const GLenum stage, const std::string& source) const {
+ShaderCodeGenerator Shader::generator{
+    ShaderCodeGenerator::FormattingOptions()
+};
+
+GLint Shader::getUniformLocation(const std::string& name) {
+    const auto found = uniformLocations.find(name);
+    if (found == uniformLocations.end()) {
+        GLint location = glGetUniformLocation(glId, name.c_str());
+        uniformLocations.try_emplace(name, location);
+        return location;
+    }
+    return found->second;
+}
+
+uint32_t Shader::compileStage(
+    const GLenum stage, const std::string& source
+) const {
     const char* code = source.c_str();
     uint32_t shaderId = glCreateShader(stage);
     glShaderSource(shaderId, 1, &code, nullptr);
@@ -34,9 +52,29 @@ uint32_t Shader::compileStage(const GLenum stage, const std::string& source) con
     return shaderId;
 }
 
-Shader::Shader(
-    const ShaderMeta::ShaderSources& sources, ShaderLayout&& layout_
-) : layout(std::make_unique<ShaderLayout>(std::move(layout_))) {
+bool Shader::shouldGenerateUnpack(ShaderType stageType) const {
+    if (std::holds_alternative<std::string>(
+        codeGenerationParams.generateUnpack
+    )) {
+        return stageType != ShaderType::COMPUTE;
+    }
+
+    return std::get<bool>(codeGenerationParams.generateUnpack);
+}
+
+std::string Shader::generateShaderSource(
+    const VirtualPath& path, const ShaderType stageType
+) const {
+    File shaderFile(path);
+    const std::string rawSource = shaderFile.readAll();
+
+    const bool generateUnpack = shouldGenerateUnpack(stageType);
+    std::string fullSource = generator.generateShader(
+        layout, rawSource, stageType, generateUnpack);
+    return fullSource;
+}
+
+void Shader::linkProgram(const ShaderPaths &paths) {
     glId = glCreateProgram();
     std::vector<uint32_t> attachedShaders;
 
@@ -45,12 +83,20 @@ Shader::Shader(
         std::string fragmentSource;
         std::string computeSource;
 
-        if (sources.contains(ShaderMeta::ShaderType::VERTEX))
-            vertexSource = sources.at(ShaderMeta::ShaderType::VERTEX);
-        if (sources.contains(ShaderMeta::ShaderType::FRAGMENT))
-            fragmentSource = sources.at(ShaderMeta::ShaderType::FRAGMENT);
-        if (sources.contains(ShaderMeta::ShaderType::COMPUTE))
-            computeSource = sources.at(ShaderMeta::ShaderType::COMPUTE);
+        if (paths.contains(ShaderType::VERTEX)) {
+            const VirtualPath& path = paths.at(ShaderType::VERTEX);
+            vertexSource = generateShaderSource(path, ShaderType::VERTEX);
+        }
+
+        if (paths.contains(ShaderType::FRAGMENT)) {
+            const VirtualPath& path = paths.at(ShaderType::FRAGMENT);
+            fragmentSource = generateShaderSource(path, ShaderType::FRAGMENT);
+        }
+
+        if (paths.contains(ShaderType::COMPUTE)) {
+            const VirtualPath& path = paths.at(ShaderType::COMPUTE);
+            computeSource = generateShaderSource(path, ShaderType::COMPUTE);
+        }
 
         if (!vertexSource.empty() && !fragmentSource.empty()) {
             const uint32_t vertexId = compileStage(GL_VERTEX_SHADER, vertexSource);
@@ -73,7 +119,10 @@ Shader::Shader(
         glGetProgramiv(glId, GL_LINK_STATUS, &success);
         if (!success) {
             char infoLog[ERROR_BUFFER_SIZE];
-            glGetProgramInfoLog(glId, ERROR_BUFFER_SIZE, nullptr, infoLog);
+            glGetProgramInfoLog(
+                glId, static_cast<GLsizei>(ERROR_BUFFER_SIZE),
+                nullptr, infoLog
+            );
             throw exc::shader_exceptions::linking_failed(
                 "Shader linking failed: " + std::string(infoLog)
             );
@@ -88,45 +137,66 @@ Shader::Shader(
     }
 }
 
-Shader::Shader(Shader&& other) noexcept 
-    : glId(other.glId),
-    uniformLocations(std::move(other.uniformLocations)),
-    layout(std::move(other.layout))
+void Shader::deleteProgram() {
+    if (glId == NO_SHADER) return;
+
+    glDeleteProgram(glId);
+    glId = NO_SHADER;
+}
+
+void Shader::onAfterDeserialize() {
+    deleteProgram();
+    uniformLocations.clear();
+
+    linkProgram(sourcesPaths);
+}
+
+Shader::Shader(const VirtualPath &path) : Resource(path) {}
+
+Shader::Shader(
+    const VirtualPath& path, const ShaderPaths& sources,
+    ShaderLayout&& layout_
+) : Resource(path), layout(std::move(layout_)) {
+    if (!layout.isFinalized()) {
+        layout.finalize();
+    }
+    linkProgram(sources);
+}
+
+Shader::Shader(Shader&& other) noexcept
+  : Resource(other),
+    sourcesPaths(std::move(other.sourcesPaths)),
+    codeGenerationParams(std::move(other.codeGenerationParams)),
+    glId(other.glId),
+    layout(std::move(other.layout)),
+    uniformLocations(std::move(other.uniformLocations))
 {
     other.glId = NO_SHADER;
 }
 
-Shader& Shader::operator=(Shader&& other) noexcept 
-{
+Shader& Shader::operator=(Shader&& other) noexcept {
     if (this != &other) {
-        if (glId != NO_SHADER) {
-            glDeleteProgram(glId); 
-        }
-        glId = other.glId;
+        deleteProgram();
+        uniformLocations.clear();
+
+        Resource::operator=(other);
+        sourcesPaths = std::move(other.sourcesPaths);
+        codeGenerationParams = std::move(other.codeGenerationParams);
         layout = std::move(other.layout);
+        glId = other.glId;
         uniformLocations = std::move(other.uniformLocations);
+
         other.glId = NO_SHADER;
     }
     return *this;
 }
 
 Shader::~Shader() {
-    if (glId == NO_SHADER) return;
-    glDeleteProgram(glId);
+    deleteProgram();
 }
 
 void Shader::use() const {
     glUseProgram(glId);
-}
-
-GLint Shader::getUniformLocation(const std::string& name) {
-    const auto found = uniformLocations.find(name);
-    if (found == uniformLocations.end()) {
-        GLint location = glGetUniformLocation(glId, name.c_str());
-        uniformLocations.try_emplace(name, location);
-        return location;
-    }
-    return found->second;
 }
 
 void Shader::setUniform1i(const std::string& name, int32_t value) {

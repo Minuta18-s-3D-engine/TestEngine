@@ -6,10 +6,9 @@
 #include "../../stringProcessing/templateEngine/TemplateEngine.hpp"
 #include "../../stringProcessing/templateEngine/TemplateParser.hpp"
 #include "engine/graphics/ShaderLayout.hpp"
-#include "engine/graphics/ShaderMeta.hpp"
+#include "engine/graphics/Shader.hpp"
 
 class ResourceManager;
-class Shader;
 
 class ShaderCodeGenerator {
 public:
@@ -20,7 +19,6 @@ private:
     TemplateParser parser;
     TemplateEngine templateEngine;
 
-    ResourceManager* resourceManager;
     FormattingOptions formattingOptions;
 
     [[nodiscard]] std::string generateIndentString(uint32_t indentLevels) const;
@@ -48,13 +46,12 @@ private:
 
     [[nodiscard]] std::string generateCommentMessage() const;
 public:
-    ShaderCodeGenerator(
-        ResourceManager& resourceManager_,
+    explicit ShaderCodeGenerator(
         FormattingOptions&& formattingOptions_
     );
 
     [[nodiscard]] std::string getUnpackFunctionByType(
-        ShaderMeta::ShaderType t
+        Shader::ShaderType t
     ) const;
 
     [[nodiscard]] std::string generateShaderParams(
@@ -64,7 +61,7 @@ public:
     [[nodiscard]] std::string generateShader(
         const ShaderLayout& layout,
         const std::string& userCode,
-        ShaderMeta::ShaderType shaderType,
+        Shader::ShaderType shaderType,
         bool loadParams = true 
     ) const;
 };

@@ -4,6 +4,7 @@
 #include <string>
 
 #include "engine/resource/serialization/FieldRegistry.hpp"
+#include "engine/containers/structuredData/DataNode.hpp"
 
 // Functionality will be added a little later
 #define OBJECT_BODY \

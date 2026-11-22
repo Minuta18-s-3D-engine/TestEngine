@@ -8,19 +8,17 @@
 #include "cmakeConfig.h"
 
 ShaderCodeGenerator::ShaderCodeGenerator(
-    ResourceManager& resourceManager_,
     FormattingOptions&& formattingOptions_
 ) : templateEngine("core://assets/templates", parser),
-    resourceManager(&resourceManager_),
     formattingOptions(formattingOptions_) {}
 
 std::string ShaderCodeGenerator::getUnpackFunctionByType(
-    ShaderMeta::ShaderType t
+    Shader::ShaderType t
 ) const {
     switch (t) {
-        case ShaderMeta::ShaderType::VERTEX: return "vertex";
-        case ShaderMeta::ShaderType::FRAGMENT: return "fragment";
-        case ShaderMeta::ShaderType::COMPUTE: return "compute";
+        case Shader::ShaderType::VERTEX: return "vertex";
+        case Shader::ShaderType::FRAGMENT: return "fragment";
+        case Shader::ShaderType::COMPUTE: return "compute";
     }
     return "this_should_never_happened";
 }
@@ -182,7 +180,7 @@ std::string ShaderCodeGenerator::generateShaderParams(
 std::string ShaderCodeGenerator::generateShader(
     const ShaderLayout& layout,
     const std::string& userCode,
-    ShaderMeta::ShaderType shaderType,
+    Shader::ShaderType shaderType,
     const bool loadParams
 ) const {
     TemplateArguments engineGlobalsArgs;
