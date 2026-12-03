@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "../reflection/FieldRegistry.hpp"
+#include "../resource/serialization/FieldRegistry.hpp"
 #include "engine/containers/structuredData/DataNode.hpp"
 
 // Functionality will be added a little later

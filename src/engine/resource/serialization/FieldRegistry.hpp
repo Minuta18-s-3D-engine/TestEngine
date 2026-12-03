@@ -5,7 +5,7 @@
 #include <string_view>
 
 #include "engine/containers/structuredData/DataNode.hpp"
-#include "../resource/serialization/TypeSerialization.hpp"
+#include "TypeSerialization.hpp"
 
 using SerializeFunc = void (*)(
     const void* fieldPtr, StructuredData::DataNode& outNode);

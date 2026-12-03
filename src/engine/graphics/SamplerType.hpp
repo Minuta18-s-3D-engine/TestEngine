@@ -1,7 +1,7 @@
 #ifndef ENGINE_GRAPHICS_SAMPLERTYPE_H_
 #define ENGINE_GRAPHICS_SAMPLERTYPE_H_
 
-#include "../reflection/Serialization.hpp"
+#include "../resource/serialization/Serialization.hpp"
 
 enum class SamplerType {
     Texture2D,

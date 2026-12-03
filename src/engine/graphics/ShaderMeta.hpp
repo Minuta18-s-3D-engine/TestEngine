@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "ShaderPropertyTypes.hpp"
-#include "../reflection/Serialization.hpp"
+#include "../resource/serialization/Serialization.hpp"
 
 struct ShaderMeta {
     enum class ShaderType {

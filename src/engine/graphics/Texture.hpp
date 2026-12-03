@@ -2,7 +2,7 @@
 #define ENGINE_GRAPHICS_TEXTURE_H_
 
 #include "engine/resource/Resource.hpp"
-#include "../reflection/Serialization.hpp"
+#include "../resource/serialization/Serialization.hpp"
 #include "engine/resource/utils/ImageData.hpp"
 #include "SamplerType.hpp"
 #include "engine/debug/logging/Logger.hpp"
