@@ -1,4 +1,4 @@
-#include "FieldRegistry.hpp"
+#include "../resource/serialization/FieldRegistry.hpp"
 
 const std::vector<FieldDescriptor>& FieldRegistry::getFields() const {
     return fields;

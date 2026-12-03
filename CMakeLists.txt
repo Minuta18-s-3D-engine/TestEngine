@@ -1,4 +1,7 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 4.2)
+
+set(CMAKE_POLICY_VERSION_MINIMUM "3.5" CACHE STRING
+        "Minimum CMake policy version for dependencies" FORCE)
 
 project(TestEng
     VERSION 0.0.1

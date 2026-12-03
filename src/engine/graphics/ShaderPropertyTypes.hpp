@@ -5,7 +5,7 @@
 #include <array>
 #include <glm/glm.hpp>
 
-#include "engine/resource/serialization/Serialization.hpp"
+#include "../reflection/Serialization.hpp"
 #include "engine/resource/serialization/EnumTraits.hpp"
 
 namespace shader_layout {

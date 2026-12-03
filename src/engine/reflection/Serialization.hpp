@@ -1,9 +1,9 @@
 #ifndef ENGINE_RESOURCE_SERIALIZATION_SERIALIZATION_HPP
 #define ENGINE_RESOURCE_SERIALIZATION_SERIALIZATION_HPP
 
-#include "TypeSerialization.hpp"
+#include "../resource/serialization/TypeSerialization.hpp"
 #include "FieldRegistry.hpp"
-#include "EnumTraits.hpp"
+#include "../resource/serialization/EnumTraits.hpp"
 
 #define SERIALIZE_FIELD(fieldName) \
     registry.registerField(#fieldName, &StructType::fieldName)

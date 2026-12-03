@@ -1,13 +1,11 @@
 #ifndef ENGINE_RESOURCE_SERIALIZATION_FIELDREGISTRY_HPP
 #define ENGINE_RESOURCE_SERIALIZATION_FIELDREGISTRY_HPP
 
-#include <string>
-#include <concepts>
 #include <vector>
 #include <string_view>
 
 #include "engine/containers/structuredData/DataNode.hpp"
-#include "TypeSerialization.hpp"
+#include "../resource/serialization/TypeSerialization.hpp"
 
 using SerializeFunc = void (*)(
     const void* fieldPtr, StructuredData::DataNode& outNode);
