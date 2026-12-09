@@ -112,7 +112,7 @@ void Texture::initializeTexture(const ImageData &image) {
 void Texture::releaseGPUResources() {
     if (bindlessHandle != NO_HANDLE) {
         if (GLAD_GL_ARB_bindless_texture) {
-            glMakeImageHandleNonResidentARB(bindlessHandle);
+            glMakeTextureHandleNonResidentARB(bindlessHandle);
         }
         bindlessHandle = NO_HANDLE;
     }

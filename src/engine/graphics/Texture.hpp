@@ -43,7 +43,7 @@ private:
     uint32_t height = 0;
     ImageFormat format = ImageFormat::rgba;
     uint32_t id = 0;
-    uint32_t bindlessHandle = NO_HANDLE;
+    uint64_t bindlessHandle = NO_HANDLE;
 
     explicit Texture(const VirtualPath& path_);
 
