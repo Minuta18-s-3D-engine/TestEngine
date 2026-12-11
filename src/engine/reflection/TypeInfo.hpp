@@ -30,16 +30,18 @@ public:
     [[nodiscard]] const TypeInfo* getBase() const;
     [[nodiscard]] const StructuredData::DataNode& getMeta() const;
 
-    [[nodiscard]] bool isA(const TypeInfo& other) const;
+    [[nodiscard]] bool isInstance(const TypeInfo& other) const;
+    [[nodiscard]] bool isSubclass(const TypeInfo& other) const;
 
     [[nodiscard]] bool hasField(std::string_view fieldName) const;
-    [[nodiscard]] FieldDescriptor* findField(std::string_view fieldName) const;
+    [[nodiscard]] const FieldDescriptor* findField(
+        std::string_view fieldName) const;
 
     [[nodiscard]] FieldList::const_iterator fieldsBegin() const;
     [[nodiscard]] FieldList::const_iterator fieldsEnd() const;
 
     [[nodiscard]] bool hasMethod(std::string_view methodName) const;
-    [[nodiscard]] MethodDescriptor* findMethod(
+    [[nodiscard]] const MethodDescriptor* findMethod(
         std::string_view methodName) const;
 
     [[nodiscard]] MethodList::const_iterator methodsBegin() const;
