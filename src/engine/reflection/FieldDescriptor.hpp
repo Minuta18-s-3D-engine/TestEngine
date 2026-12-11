@@ -1,29 +1,20 @@
 #ifndef ENGINE_REFLECTION_FIELDDESCRIPTOR_HPP_
 #define ENGINE_REFLECTION_FIELDDESCRIPTOR_HPP_
 
-#include <string_view>
 #include <type_traits>
+#include <utility>
 
-#include "engine/containers/structuredData/DataNode.hpp"
+#include "AttributeDescriptor.hpp"
 
 class TypeInfo;
-
-enum class AccessLevel {
-    PUBLIC,
-    PROTECTED,
-    PRIVATE
-};
 
 struct FieldDescriptor {
     using TypeGetter = const TypeInfo* (*)() noexcept;
     using ConstPtrGetter = const void* (*)(const void* instance) noexcept;
     using MutPtrGetter = void* (*)(void* instance) noexcept;
 
-    std::string_view name;
-    AccessLevel access = AccessLevel::PRIVATE;
+    AttributeDescriptor attr;
     bool isConst = true;
-    StructuredData::DataNode meta;
-    const TypeInfo* ownerType = nullptr;
 
     TypeGetter typeGetter = nullptr;
     ConstPtrGetter constPtrGetter = nullptr;
@@ -37,11 +28,8 @@ struct FieldDescriptor {
 
     template <auto MemberPtr>
     [[nodiscard]] static FieldDescriptor bind(
-        std::string_view name,
-        const TypeInfo* owner,
-        TypeGetter valueTypeFn,
-        AccessLevel fieldAccess = AccessLevel::PRIVATE,
-        StructuredData::DataNode fieldData = {}
+        AttributeDescriptor attr,
+        TypeGetter valueTypeFn
     ) noexcept;
 
 private:
@@ -57,22 +45,16 @@ private:
 
 template<auto MemberPtr>
 FieldDescriptor FieldDescriptor::bind(
-    const std::string_view name,
-    const TypeInfo *owner,
-    const TypeGetter valueTypeFn,
-    const AccessLevel fieldAccess,
-    StructuredData::DataNode fieldData
+    AttributeDescriptor attr,
+    const TypeGetter valueTypeFn
 ) noexcept {
     using Traits = MemberPointerTraits<decltype(MemberPtr)>;
     using ClassT = Traits::ClassType;
     using FieldT = Traits::FieldType;
 
     FieldDescriptor desc;
-    desc.name = name;
-    desc.access = fieldAccess;
+    desc.attr = std::move(attr);
     desc.isConst = std::is_const_v<FieldT>;
-    desc.meta = std::move(fieldData);
-    desc.ownerType = owner;
     desc.typeGetter = valueTypeFn;
 
     desc.constPtrGetter = [](const void* instance) noexcept -> const void* {
