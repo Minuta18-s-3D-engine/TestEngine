@@ -6,13 +6,13 @@
 
 #include "engine/containers/structuredData/DataNode.hpp"
 
-struct FieldInfo;
-struct MethodInfo;
+struct FieldDescriptor;
+struct MethodDescriptor;
 
 class TypeInfo {
 public:
-    using FieldList = std::span<const FieldInfo>;
-    using MethodList = std::span<const MethodInfo>;
+    using FieldList = std::span<const FieldDescriptor>;
+    using MethodList = std::span<const MethodDescriptor>;
 
 private:
     std::string_view name;
@@ -33,13 +33,14 @@ public:
     [[nodiscard]] bool isA(const TypeInfo& other) const;
 
     [[nodiscard]] bool hasField(std::string_view fieldName) const;
-    [[nodiscard]] FieldInfo* findField(std::string_view fieldName) const;
+    [[nodiscard]] FieldDescriptor* findField(std::string_view fieldName) const;
 
     [[nodiscard]] FieldList::const_iterator fieldsBegin() const;
     [[nodiscard]] FieldList::const_iterator fieldsEnd() const;
 
     [[nodiscard]] bool hasMethod(std::string_view methodName) const;
-    [[nodiscard]] MethodInfo* findMethod(std::string_view methodName) const;
+    [[nodiscard]] MethodDescriptor* findMethod(
+        std::string_view methodName) const;
 
     [[nodiscard]] MethodList::const_iterator methodsBegin() const;
     [[nodiscard]] MethodList::const_iterator methodsEnd() const;
