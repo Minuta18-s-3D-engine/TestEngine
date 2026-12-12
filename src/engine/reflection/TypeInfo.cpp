@@ -3,6 +3,73 @@
 #include "FieldDescriptor.hpp"
 #include "MethodDescriptor.hpp"
 
+#include <stdexcept>
+#include <string>
+
+void TypeInfo::checkForCircularDependency() const {
+    std::vector<const TypeInfo*> usedClasses;
+    usedClasses.push_back(this);
+
+    while (usedClasses.back() != nullptr) {
+        bool isAlreadyUsed = false;
+        for (size_t i = 0; i < usedClasses.size() - 1; ++i) {
+            if (usedClasses.back() == usedClasses[i]) {
+                isAlreadyUsed = true;
+                break;
+            }
+        }
+
+        if (isAlreadyUsed) {
+            std::string chain;
+            for (size_t i = 0; i < usedClasses.size(); ++i) {
+                chain += usedClasses[i]->getName();
+                if (i < usedClasses.size() - 1) {
+                    chain += " -> ";
+                }
+            }
+
+            throw std::runtime_error("Circular dependency detected: " + chain);
+        }
+
+        usedClasses.push_back(usedClasses.back()->base);
+    }
+}
+
+void TypeInfo::updateFields(const FieldList& baseFields) {
+    for (const FieldDescriptor& field : baseFields) {
+        if (!hasField(field.attr.name)) fields.push_back(field);
+    }
+}
+
+void TypeInfo::updateMethods(const MethodList& baseMethods) {
+    for (const MethodDescriptor& method : baseMethods) {
+        if (!hasMethod(method.attr.name)) methods.push_back(method);
+    }
+}
+
+void TypeInfo::indexAttributes(
+    const FieldList& ownFields, const MethodList& ownMethods
+) {
+    updateFields(ownFields);
+    updateMethods(ownMethods);
+
+    if (base != nullptr) {
+        updateFields(base->fields);
+        updateMethods(base->methods);
+    }
+}
+
+TypeInfo::TypeInfo(
+    std::string_view name,
+    const TypeInfo *base,
+    const FieldList& ownFields,
+    const MethodList& ownMethods,
+    StructuredData::DataNode meta
+) : name(name), base(base), meta(std::move(meta)) {
+    checkForCircularDependency();
+    indexAttributes(ownFields, ownMethods);
+}
+
 std::string_view TypeInfo::getName() const {
     return name;
 }
@@ -19,10 +86,11 @@ bool TypeInfo::isInstance(const TypeInfo& other) const {
     return (this == &other);
 }
 
-bool TypeInfo::isSubclass(const TypeInfo& other) const {
+bool TypeInfo::isSubclass(const TypeInfo& other) const  {
     const TypeInfo* current = this;
     while (current != nullptr) {
-        if (isInstance(other)) return true;
+        if (current->isInstance(other)) return true;
+        
         current = current->getBase();
     }
 

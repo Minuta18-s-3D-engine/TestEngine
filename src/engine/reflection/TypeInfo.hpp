@@ -1,7 +1,7 @@
 #ifndef ENGINE_REFLECTION_TYPEINFO_HPP_
 #define ENGINE_REFLECTION_TYPEINFO_HPP_
 
-#include <span>
+#include <vector>
 #include <string_view>
 
 #include "engine/containers/structuredData/DataNode.hpp"
@@ -11,20 +11,35 @@ struct MethodDescriptor;
 
 class TypeInfo {
 public:
-    using FieldList = std::span<const FieldDescriptor>;
-    using MethodList = std::span<const MethodDescriptor>;
+    using FieldList = std::vector<FieldDescriptor>;
+    using MethodList = std::vector<MethodDescriptor>;
 
 private:
     std::string_view name;
-    TypeInfo* base;
+    const TypeInfo* base;
 
     FieldList fields;
     MethodList methods;
 
     StructuredData::DataNode meta;
 
+    void checkForCircularDependency() const;
+
+    void updateFields(const FieldList& baseFields);
+    void updateMethods(const MethodList& baseMethods);
+
+    void indexAttributes(
+        const FieldList& ownFields, const MethodList& ownMethods
+    );
+
 public:
-    TypeInfo() = default;
+    TypeInfo(
+        std::string_view name,
+        const TypeInfo* base,
+        const FieldList& ownFields,
+        const MethodList& ownMethods,
+        StructuredData::DataNode meta
+    );
 
     [[nodiscard]] std::string_view getName() const;
     [[nodiscard]] const TypeInfo* getBase() const;
